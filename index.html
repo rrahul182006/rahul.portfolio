@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R RAHUL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #111111;
+      --bg-elevated: #161616;
+      --text: #EAE8E3;
+      --muted: #787670;
+      --border: #242424;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1rem clamp(1rem, 3vw, 2.5rem);
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .filter-btn {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: color 200ms var(--ease), border-color 200ms var(--ease);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 12px;
+      background-color: var(--border);
+    }
+
+    .contact-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    /* Works Grid */
+    main {
+      flex: 1;
+      padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .reel-embed {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .reel-embed iframe {
+      width: 100%;
+      max-width: 440px;
+      height: min(72vh, 650px);
+      border: 1px solid var(--border);
+      background-color: #000;
+    }
+
+    .hidden { display: none !important; }
+
+    .work-card {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .work-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 600ms var(--ease), opacity 260ms var(--ease);
+    }
+
+    .work-card:hover img {
+      transform: scale(1.025);
+      opacity: 0.78;
+    }
+
+    .work-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 1.5rem 0.9rem 0.75rem;
+      background: linear-gradient(to top, rgba(17, 17, 17, 0.88), transparent);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
+      background-color: var(--bg);
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lightbox-title {
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .lightbox-controls button:hover { color: var(--text); }
+
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 0;
+      min-height: 0;
+    }
+
+    .lightbox-stage img,
+    .lightbox-stage video {
+      max-width: 100%;
+      max-height: 72vh;
+      display: block;
+      border: 1px solid var(--border);
+      background-color: #000;
+    }
+
+    .lightbox-stage iframe {
+      width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      max-height: 72vh;
+      border: 1px solid var(--border);
+      background-color: #000;
+    }
+
+    .lightbox-stage img,
+    .lightbox-stage video {
+      object-fit: contain;
+    }
+
+    .lightbox-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .footer-links .email-address { text-transform: none; }
+
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 580px) {
+      .archive-grid { grid-template-columns: 1fr; }
+      .lightbox-meta, footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <a href="#" class="brand">R RAHUL</a>
+    <div class="nav-group">
+      <nav class="filters" aria-label="Archive Categories">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="reel">Reel</button>
+        <button type="button" class="filter-btn" data-filter="shortfilms">Shortfilms</button>
+        <button type="button" class="filter-btn" data-filter="photographs">Photographs</button>
+      </nav>
+      <div class="header-divider"></div>
+      <div class="contact-links">
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Works and reels -->
+  <main id="mainContent">
+    <section class="archive-grid" id="archiveGrid" aria-label="Selected Works"></section>
+    <section class="archive-grid hidden" id="reelGrid" aria-label="Reels"></section>
+  </main>
+
+  <!-- Fullscreen Lightbox Modal (Desktop & Mobile) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-bar">
+      <h2 class="lightbox-title" id="lbTitle">Title</h2>
+      <div class="lightbox-controls">
+        <button type="button" id="lbPrev">Prev</button>
+        <button type="button" id="lbNext">Next</button>
+        <button type="button" id="lbClose">Close [ESC]</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lbStage"></div>
+    <div class="lightbox-meta">
+      <span id="lbSpecs"></span>
+      <span id="lbIndex"></span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <span>R RAHUL</span>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/kubrick.eye/" target="_blank" rel="noreferrer">@KUBRICK.EYE</a>
+      <span class="email-address">rahulraghuraj18@gmail.com</span>
+      <span>+91 9495773487</span>
+    </div>
+  </footer>
+
+  <script>
+    const REELS = [
+      { embed: 'https://www.instagram.com/reel/DfSaAJfyjbn/embed/' },
+      { embed: 'https://www.instagram.com/reel/DeE6eqgSaqd/embed/' },
+      { embed: 'https://www.instagram.com/reel/DeD3dwryclV/embed/' },
+      { embed: 'https://www.instagram.com/reel/DglHNR_SEF4/embed/' },
+      { embed: 'https://www.instagram.com/reel/DfurEjvNoA1/embed/' },
+      { embed: 'https://www.instagram.com/reel/Dc_k_aZylLS/embed/' },
+      { embed: 'https://www.instagram.com/reel/DcTTaE8SAjP/embed/' }
+    ];
+
+    const WORKS = [
+      { title: 'Monsoon Ledger', year: '2026', category: 'narrative', specs: 'Alexa 35 · Cooke Anamorphic · 2.39:1', img: 'img/Thumbnails/01.jpg' },
+      { title: 'Salt & Timber', year: '2026', category: 'shortfilms', specs: 'Alexa Mini LF · Master Primes · 1.85:1', img: 'img/Thumbnails/02.jpg' },
+      { title: 'Night Shift at Yard 4', year: '2025', category: 'documentary', specs: 'Arriflex 416 · S16 · 1.66:1', img: 'img/Thumbnails/03.jpg' },
+      { title: 'Glass Frequencies', year: '2025', category: 'photographs', specs: 'Venice 2 · Atlas Orion · 2.39:1', img: 'img/Thumbnails/04.jpg' },
+      { title: 'The Last Ferry', year: '2025', category: 'narrative', specs: 'Arricam LT · 5219 35mm · 2.39:1', img: 'img/Thumbnails/05.jpg' },
+      { title: 'Atelier Dusk', year: '2025', category: 'shortfilms', specs: 'Alexa Mini LF · Cooke S7/i · 1.85:1', img: 'img/Thumbnails/06.jpg' },
+      { title: 'Monsoon Archive', year: '2025', category: 'documentary', specs: 'Alexa 35 · Ultra Primes · 1.78:1', img: 'img/Thumbnails/07.jpg' },
+      { title: 'Static Echo', year: '2024', category: 'photographs', specs: '5219 35mm · Anamorphic · 2.39:1', img: 'img/Thumbnails/08.jpg' },
+      { title: 'Red Laterite', year: '2024', category: 'narrative', specs: 'Alexa 35 · Panavision C-Series · 2.39:1', img: 'img/Thumbnails/09.jpg' },
+      { title: 'Copper & Steam', year: '2024', category: 'shortfilms', specs: 'Venice 2 · Zeiss Supreme · 1.85:1', img: 'img/Thumbnails/10.jpg' },
+      { title: 'THE COMBAT - A Film By Muthalva.C', category: 'shortfilms', specs: 'YouTube', img: 'https://i.ytimg.com/vi/aHU4yuF1O6M/hqdefault.jpg', video: 'https://www.youtube.com/embed/aHU4yuF1O6M' },
+      { title: 'Coastline Notes', year: '2024', category: 'documentary', specs: 'S16 · 7219 · 1.66:1', img: 'img/Thumbnails/11.jpg' }
+    ];
+
+    const archiveGrid = document.getElementById('archiveGrid');
+    const reelGrid = document.getElementById('reelGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    const lightbox = document.getElementById('lightbox');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbStage = document.getElementById('lbStage');
+    const lbSpecs = document.getElementById('lbSpecs');
+    const lbIndex = document.getElementById('lbIndex');
+
+    let currentFilter = 'all';
+    let visibleWorks = [...WORKS];
+    let lbIdx = 0;
+
+    function renderGrid() {
+      visibleWorks = currentFilter === 'all'
+        ? [...WORKS]
+        : currentFilter === 'reel'
+          ? []
+          : WORKS.filter(w => w.category === currentFilter);
+
+      archiveGrid.classList.toggle('hidden', currentFilter === 'reel');
+      reelGrid.classList.toggle('hidden', currentFilter !== 'reel' && currentFilter !== 'all');
+
+      archiveGrid.innerHTML = visibleWorks.map((work, i) => `
+        <button type="button" class="work-card" data-index="${i}">
+          <img src="${work.img}" alt="${work.title}" loading="lazy" />
+          <span class="work-label">${work.title}</span>
+        </button>
+      `).join('');
+
+      archiveGrid.querySelectorAll('.work-card').forEach(card => {
+        card.addEventListener('click', () => openWorkLightbox(Number(card.dataset.index)));
+      });
+
+      reelGrid.innerHTML = REELS.map((reel, i) => `
+        <div class="reel-embed">
+          <iframe src="${reel.embed}" title="Instagram reel ${i + 1}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      `).join('');
+    }
+
+    function openWorkLightbox(index) {
+      lbIdx = (index + visibleWorks.length) % visibleWorks.length;
+      const work = visibleWorks[lbIdx];
+      lbTitle.textContent = `${work.title}${work.year ? ` (${work.year})` : ''}`;
+      lbSpecs.textContent = `${work.category.toUpperCase()} · ${work.specs}`;
+      lbIndex.textContent = `${String(lbIdx + 1).padStart(2, '0')} / ${String(visibleWorks.length).padStart(2, '0')}`;
+      lbStage.innerHTML = work.video
+        ? `<iframe src="${work.video}" title="${work.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+        : `<img src="${work.img}" alt="${work.title}" />`;
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      const video = lbStage.querySelector('video');
+      if (video) video.pause();
+      lbStage.innerHTML = '';
+      lightbox.classList.remove('open');
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrev').addEventListener('click', () => openWorkLightbox(lbIdx - 1));
+    document.getElementById('lbNext').addEventListener('click', () => openWorkLightbox(lbIdx + 1));
+
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') openWorkLightbox(lbIdx - 1);
+      if (e.key === 'ArrowRight') openWorkLightbox(lbIdx + 1);
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
